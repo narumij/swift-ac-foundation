@@ -2,6 +2,7 @@ public enum IOReaderError: Swift.Error, Equatable {
 
   case unexpectedNil
   case unexpectedSpace
+  case expectedNewline
   case unexpectedEOF
   case unexpectedEmpty
   case invalidInteger
@@ -18,6 +19,7 @@ extension IOReaderError: CustomStringConvertible {
     switch self {
     case .unexpectedNil: "the input could not be converted to the requested type"
     case .unexpectedSpace: "found a space or line end where a value was expected"
+    case .expectedNewline: "expected a line ending or end of input"
     case .unexpectedEOF: "input ended before a value was read"
     case .unexpectedEmpty: "found an empty value"
     case .invalidInteger: "the input is not an integer"

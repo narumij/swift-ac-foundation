@@ -15,3 +15,13 @@ package func consumeNewline<Value>(_ result: ReaderItem<Value>) -> Value {
   }
   return result.value
 }
+
+/// Consumes a line ending immediately after the value. Also accepts EOF.
+@inlinable
+@inline(__always)
+package func requireNewline<Value>(_ result: ReaderItem<Value>) throws -> Value {
+  guard isNilOrAsciiNewLine(result.separator) else {
+    throw IOReaderError.expectedNewline
+  }
+  return consumeNewline(result)
+}
