@@ -54,6 +54,12 @@ package struct _atoc: InstanceIOReader, VariableBuffer {
     return try instance._readCharacters(count: count)
   }
 
+  @inlinable
+  @inline(__always)
+  package static func readLine(columns: Int) throws -> Element {
+    try requireNewline((read(count: columns), __getchar_unlocked()))
+  }
+
   nonisolated(unsafe)
     public static var instance = Self()
 }
