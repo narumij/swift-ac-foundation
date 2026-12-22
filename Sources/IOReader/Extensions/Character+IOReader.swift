@@ -33,6 +33,11 @@ extension Character {
   public static func readLine(columns: Int) -> [Character] {
     try! _atoc.read(count: columns)
   }
+  
+  @inlinable
+  public static func readLine(_columns: Int) -> [Character] {
+    fatalError()
+  }
 }
 
 extension Character: Component {}
