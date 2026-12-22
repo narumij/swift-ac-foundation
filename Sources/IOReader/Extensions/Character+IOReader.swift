@@ -30,12 +30,12 @@ extension Character {
   }
 
   @inlinable
-  public static func readLine(columns: Int) -> [Character] {
-    try! _atoc.read(count: columns)
+  public static func read(count: Int) -> [Character] {
+    try! _atoc.read(count: count)
   }
   
   @inlinable
-  public static func readLine(_columns: Int) -> [Character] {
+  public static func readLine(columns: Int) -> [Character] {
     fatalError()
   }
 }

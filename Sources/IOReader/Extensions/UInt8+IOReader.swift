@@ -30,13 +30,13 @@ extension UInt8 {
   }
 
   @inlinable
-  public static func readLine(columns: Int) -> [UInt8] {
-    try! _atob.read(count: columns)
+  public static func read(count: Int) -> [UInt8] {
+    try! _atob.read(count: count)
   }
   
   
   @inlinable
-  public static func readLine(_columns: Int) -> [UInt8] {
+  public static func readLine(columns: Int) -> [UInt8] {
     fatalError()
   }
 }
