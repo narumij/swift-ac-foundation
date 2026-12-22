@@ -123,7 +123,6 @@ let package = Package(
         "IOBase",
         "IOWriter",
         "IOUtil",
-        "Bisect",
         "Pack",
         "CxxMath",
         "StringUtil",
