@@ -82,11 +82,25 @@ extension Pack: Hashable where repeat each T: Hashable {
 @available(macOS 14.0.0, *)
 extension Pack: CustomStringConvertible {
   public var description: String {
+    func describe<V>(_ value: V) -> String {
+      String(describing: value)
+    }
+    var values: [String] = []
+    for d in repeat describe(each rawValue) {
+      values.append(d)
+    }
+    return values.joined(separator: " ")
+  }
+}
+
+@available(macOS 14.0.0, *)
+extension Pack: CustomDebugStringConvertible {
+  public var debugDescription: String {
     func type<V>(_ value: V) -> String {
       "\(V.self)"
     }
     func describe<V>(_ value: V) -> String {
-      String(describing: value)
+      String(reflecting: value)
     }
     var types: [String] = []
     for t in repeat type(each rawValue) {
@@ -98,11 +112,6 @@ extension Pack: CustomStringConvertible {
     }
     return "Pack<\(types.joined(separator: ", "))>(\(values.joined(separator: ", ")))"
   }
-}
-
-@available(macOS 14.0.0, *)
-extension Pack: CustomDebugStringConvertible {
-  public var debugDescription: String { description }
 }
 
 @available(macOS 14.0.0, *)
