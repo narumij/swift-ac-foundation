@@ -91,9 +91,27 @@ final class PackTests: XCTestCase {
       XCTAssertEqual(p.rawValue.0, 7)
       XCTAssertEqual(p.rawValue.1, "x")
       XCTAssertEqual(p.rawValue.2, 9)
-      XCTAssertEqual(String(describing: p), "Pack<Int, String, UInt>(7, x, 9)")
-      XCTAssertEqual(String(reflecting: p), String(describing: p))
+      XCTAssertEqual(String(describing: p), "7 x 9")
+      XCTAssertEqual(String(reflecting: p), "Pack<Int, String, UInt>(7, \"x\", 9)")
     }
+  }
+
+  func testPack2Description() {
+    let p = Pack2(7, "x")
+    XCTAssertEqual(String(describing: p), "7 x")
+    XCTAssertEqual(String(reflecting: p), "Pack2<Int, String>(7, \"x\")")
+  }
+
+  func testPack3Description() {
+    let p = Pack3(7, "x", UInt(9))
+    XCTAssertEqual(String(describing: p), "7 x 9")
+    XCTAssertEqual(String(reflecting: p), "Pack3<Int, String, UInt>(7, \"x\", 9)")
+  }
+
+  func testPack4Description() {
+    let p = Pack4(7, "x", UInt(9), 4.5)
+    XCTAssertEqual(String(describing: p), "7 x 9 4.5")
+    XCTAssertEqual(String(reflecting: p), "Pack4<Int, String, UInt, Double>(7, \"x\", 9, 4.5)")
   }
 
   func testPack2MutableAccessors() throws {
