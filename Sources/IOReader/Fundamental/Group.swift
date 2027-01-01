@@ -17,8 +17,8 @@ extension Group {
   }
 
   @inlinable
-  static func groups(count: Int) -> AnyIterator<Self> {
-    var count = count
+  static func groups(rows: Int) -> AnyIterator<Self> {
+    var count = rows
     return .init {
       guard count > 0 else { return nil }
       count -= 1
@@ -39,7 +39,7 @@ public protocol Groups: ~Copyable {
 extension Groups where Self: ~Copyable {
   @inlinable
   public static func stdin(rows: Int) -> Self {
-    .init(Element.groups(count: rows))
+    .init(Element.groups(rows: rows))
   }
 }
 
