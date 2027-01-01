@@ -38,6 +38,31 @@
       }
     }
 
+    @Test func packGroupsByCount() async {
+      if #available(macOS 14.0, *) {
+        await #expect(processExitsWith: .success) {
+          try SolverRunner {
+            typealias Pair = Pack<Int, Int>
+            precondition([Pair].stdin(groups: 0).isEmpty)
+            let pairs = [Pair].stdin(groups: 3)
+            precondition(pairs.count == 3)
+            precondition(pairs[0].rawValue == (1, 2))
+            precondition(pairs[1].rawValue == (3, 4))
+            precondition(pairs[2].rawValue == (5, 6))
+            precondition(Int.stdin == 7)
+          }.inputOnly("1 2 3 4\r\n5 6 7\n")
+        }
+      }
+    }
+
+    @Test func packRowsRejectExtraGroup() async {
+      if #available(macOS 14.0, *) {
+        await #expect(processExitsWith: .failure) {
+          try SolverRunner { _ = [Pack<Int, Int>].stdin(rows: 1) }.inputOnly("1 2 3 4\n")
+        }
+      }
+    }
+
     @Test func packRowsSucceed() async {
       if #available(macOS 14.0, *) {
         await #expect(processExitsWith: .success) {

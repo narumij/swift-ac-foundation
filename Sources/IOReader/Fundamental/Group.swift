@@ -17,6 +17,16 @@ extension Group {
   }
 
   @inlinable
+  static func groups(count: Int) -> AnyIterator<Self> {
+    var count = count
+    return .init {
+      guard count > 0 else { return nil }
+      count -= 1
+      return Self.stdin
+    }
+  }
+
+  @inlinable
   static func groups(rows: Int) -> AnyIterator<Self> {
     var count = rows
     return .init {
@@ -37,6 +47,11 @@ public protocol Groups: ~Copyable {
 }
 
 extension Groups where Self: ~Copyable {
+  @inlinable
+  public static func stdin(groups: Int) -> Self {
+    .init(Element.groups(count: groups))
+  }
+
   @inlinable
   public static func stdin(rows: Int) -> Self {
     .init(Element.groups(rows: rows))
