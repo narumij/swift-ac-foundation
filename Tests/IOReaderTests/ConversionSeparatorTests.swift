@@ -75,7 +75,7 @@ final class ConversionSeparatorTests: IOReaderTestCase {
         (Self(), nil)
       }
     }
-    struct FinalConversion: IOPackConversion, Group {
+    struct FinalConversion: IOConversion, Group {
       static func convert(_ input: FinalValue) -> Self { Self() }
     }
     let item = try FinalConversion.read()

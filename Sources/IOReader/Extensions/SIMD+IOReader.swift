@@ -1,24 +1,30 @@
-import IOBase
-
 extension SIMD where Scalar: Component {
 
   @inlinable
-  public static func read() throws -> (value: Self, separator: UInt8?) {
+  public static var columns: Int { scalarCount }
+
+  @inlinable
+  public static func read(_ next: () throws -> Scalar) rethrows -> Self {
     var value = Self()
-    var separator: UInt8?
     for i in value.indices {
-      let item = try Scalar.read()
-      value[i] = item.value
-      separator = item.separator
-      if i != value.indices.last {
-        precondition(!isNilOrAsciiNewLine(separator), "the line ended before the group was complete: read \(item.value), next \(describeByte(separator))")
-        _ = __ungetc(separator)
-      }
+      value[i] = try next()
     }
-    return (value, separator)
+    return value
+  }
+
+  @inlinable
+  public static func read() throws -> (value: Self, separator: UInt8?) {
+    try _readFixedComponents(count: columns, between: _numericNonNewLine, build: Self.read)
   }
 }
 
-extension SIMD2: Component, Numeric where Scalar: Component {}
-extension SIMD3: Component, Numeric where Scalar: Component {}
-extension SIMD4: Component, Numeric where Scalar: Component {}
+extension SIMD where Self: IOFixedArrayConversion & Numeric, Scalar: Component {
+  @inlinable
+  public static func read() throws -> (value: Self, separator: UInt8?) {
+    try _readFixedComponents(count: columns, between: _numericNonNewLine, build: Self.read)
+  }
+}
+
+extension SIMD2: IOFixedArrayConversion, Component & Numeric where Scalar: Component {}
+extension SIMD3: IOFixedArrayConversion, Component & Numeric where Scalar: Component {}
+extension SIMD4: IOFixedArrayConversion, Component & Numeric where Scalar: Component {}

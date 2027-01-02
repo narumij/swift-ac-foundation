@@ -4,7 +4,7 @@ import Pack
 import TestingUtil
 import XCTest
 
-private struct ConvertedEdge: IOPackConversion, Group, RowGroup {
+private struct ConvertedEdge: IOConversion, Group, RowGroup {
   typealias RawValue = String
   let from: Int
   let to: Int
@@ -16,21 +16,21 @@ private struct ConvertedEdge: IOPackConversion, Group, RowGroup {
   }
 }
 
-private struct GroupOnly: IOPackConversion, Group {
+private struct GroupOnly: IOConversion, Group {
   let value: Int
   static func convert(_ input: Int) -> Self {
     Self(value: input)
   }
 }
 
-private struct RowOnly: IOPackConversion, RowGroup {
+private struct RowOnly: IOConversion, RowGroup {
   let value: Int
   static func convert(_ input: Int) -> Self {
     Self(value: input)
   }
 }
 
-private struct ConversionOnly: IOPackConversion {
+private struct ConversionOnly: IOConversion {
   let value: String
   static func convert(_ input: String) -> Self {
     Self(value: input)
