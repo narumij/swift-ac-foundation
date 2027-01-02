@@ -19,6 +19,6 @@ extension SIMD where Scalar: Component {
   }
 }
 
-extension SIMD2: IOConversion, Component, Numeric where Scalar: Component {}
-extension SIMD3: IOConversion, Component, Numeric where Scalar: Component {}
-extension SIMD4: IOConversion, Component, Numeric where Scalar: Component {}
+extension SIMD2: Component, Numeric where Scalar: Component {}
+extension SIMD3: Component, Numeric where Scalar: Component {}
+extension SIMD4: Component, Numeric where Scalar: Component {}

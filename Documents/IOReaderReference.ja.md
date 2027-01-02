@@ -228,11 +228,8 @@ let a: Pack2<Int, String> = .stdin
 
 ## 発展: 独自型対応
 
-独自型を入力対応にしたい場合は、`IOConversion` に準拠して `read()` を実装します。
-通常の利用では、上で挙げた具体型を使えば十分です。
-
-ここでの `read()` は直接呼ぶためではなく、`stdin` を使えるようにするための実装です。
-`read()` の中では、`readTuple(_:)` で値を読み、独自型を作ります。
+独自型は、`IOPackConversion` で成分の組からの変換を定義できます。
+`Group` と `RowGroup` への適合は個別に選びます。両方が必要なら、両方に準拠します。
 
 ```swift
 import AcFoundation
@@ -243,11 +240,10 @@ struct Edge {
   let w: Int
 }
 
-extension Edge: IOConversion, Group {
-  static func read() throws -> (value: Edge, separator: UInt8?) {
-    try readTuple { (value: (Int, Int, Int)) in
-      Edge(u: value.0, v: value.1, w: value.2)
-    }
+extension Edge: IOPackConversion, Group, RowGroup {
+  static func convert(_ input: (Int, Int, Int)) -> Self {
+    let (u, v, w) = input
+    return Self(u: u, v: v, w: w)
   }
 }
 
@@ -255,16 +251,17 @@ let edge = Edge.stdin
 let edges = [Edge].stdin(rows: 3)
 ```
 
-`read()` と `readTuple(_:)` は `(value: ..., separator: UInt8?)` を返します。クロージャでは値だけを変換し、セパレータは `readTuple` が行イテレータへ引き継ぎます。`nil` は EOF を表します。
+`Input` は `convert` の引数型から推論されるので、型エイリアスを宣言する必要はありません。
+元の型に `RawValue` を要求しません。
 
-`readTuple(_:)` は、すべての値を同じ行から読みます。読み終わる前に行が終わると停止します。
-`Group` にも準拠すると、`stdin` と、1 行に 1 つずつ読む `stdin(rows:)` が使えます。
+`Group` の `stdin` プロパティと `stdin(groups:)` は、改行をまたいで成分を読み取れます。
+`RowGroup` の `stdin()` は行内の組を読み、同じ行の後続を残します。
+`stdin(rows:)` は各組の後に行末または EOF を要求します。
+変換は値だけを扱い、共通の読み取り実装が最後の区切りを引き継ぎます。
 
-`readTuple(_:)` は値を 1 つだけ読むこともできます。
-1 token から読む型は、`Group` の代わりに `IOReader.Numeric` に準拠します。`stdin` と `stdin(columns:)` が使えます。
-`Swift.Numeric` と同じ名前なので、モジュール名を付けて `IOReader.Numeric` と書きます。
-
-複数の型から作れる型では、`as` でどの型として読むかを決めます。
+1 token から読む型は、`IOReader.Numeric` に準拠して `read()` を実装できます。
+`Swift.Numeric` と同じ名前なので、モジュール名を付けます。
+次の例は整数を読み、値を変換し、区切りをそのまま返します。
 
 ```swift
 import AcFoundation
@@ -281,9 +278,10 @@ struct Label {
   }
 }
 
-extension Label: IOConversion, IOReader.Numeric {
+extension Label: IOReader.Numeric {
   static func read() throws -> (value: Label, separator: UInt8?) {
-    try readTuple { (value: Int) in Label(value) }
+    let item = try Int.read()
+    return (Label(item.value), item.separator)
   }
 }
 

@@ -5,44 +5,47 @@ import TestingUtil
 import XCTest
 
 private struct ConvertedEdge: IOPackConversion, Group, RowGroup {
+  typealias RawValue = String
   let from: Int
   let to: Int
   let cost: Int
 
-  static func ioConvert(_ input: IOPack<Int, Int, Int>) -> Self {
-    let (from, to, cost) = input.rawValue
+  static func convert(_ input: (Int, Int, Int)) -> Self {
+    let (from, to, cost) = input
     return Self(from: from, to: to, cost: cost)
   }
 }
 
 private struct GroupOnly: IOPackConversion, Group {
   let value: Int
-  static func ioConvert(_ input: IOPack<Int>) -> Self {
-    Self(value: input.rawValue)
+  static func convert(_ input: Int) -> Self {
+    Self(value: input)
   }
 }
 
 private struct RowOnly: IOPackConversion, RowGroup {
   let value: Int
-  static func ioConvert(_ input: IOPack<Int>) -> Self {
-    Self(value: input.rawValue)
+  static func convert(_ input: Int) -> Self {
+    Self(value: input)
   }
 }
 
 private struct ConversionOnly: IOPackConversion {
   let value: String
-  static func ioConvert(_ input: IOPack<String>) -> Self {
-    Self(value: input.rawValue)
+  static func convert(_ input: String) -> Self {
+    Self(value: input)
   }
 }
 
 final class IOPackConversionTests: IOReaderTestCase {
   func testIndependentConformances() throws {
+    let originalRepresentation: ConvertedEdge.RawValue = "independent"
+    XCTAssertEqual(originalRepresentation, "independent")
     XCTAssertFalse(GroupOnly.self is any RowGroup.Type)
     XCTAssertFalse(RowOnly.self is any Group.Type)
     XCTAssertFalse(ConversionOnly.self is any Group.Type)
     XCTAssertFalse(ConversionOnly.self is any RowGroup.Type)
-    XCTAssertEqual(ConversionOnly.ioConvert(IOPack("text")).value, "text")
+    XCTAssertEqual(ConversionOnly.convert("text").value, "text")
     try SolverRunner {
       XCTAssertEqual(GroupOnly.stdin.value, 1)
       XCTAssertEqual(RowOnly.stdin().value, 2)
