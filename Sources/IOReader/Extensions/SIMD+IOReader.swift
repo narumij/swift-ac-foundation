@@ -14,14 +14,20 @@ extension SIMD where Scalar: Component {
 
   @inlinable
   public static func read() throws -> (value: Self, separator: UInt8?) {
-    try _readFixedComponents(count: columns, between: _numericNonNewLine, build: Self.read)
+    try _readFixedComponents(
+      count: columns,
+      separatorPolicy: _rowComponent,
+      build: Self.read)
   }
 }
 
 extension SIMD where Self: IOFixedArrayConversion & Numeric, Scalar: Component {
   @inlinable
   public static func read() throws -> (value: Self, separator: UInt8?) {
-    try _readFixedComponents(count: columns, between: _numericNonNewLine, build: Self.read)
+    try _readFixedComponents(
+      count: columns,
+      separatorPolicy: _rowComponent,
+      build: Self.read)
   }
 }
 

@@ -9,28 +9,37 @@ public protocol IOFixedArrayConversion {
 extension IOFixedArrayConversion where Self: Numeric {
   @inlinable
   public static func read() throws -> (value: Self, separator: UInt8?) {
-    try _readFixedComponents(count: columns, between: _numericNonNewLine, build: Self.read)
+    try _readFixedComponents(
+      count: columns,
+      separatorPolicy: _rowComponent,
+      build: Self.read)
   }
 }
 
 extension IOFixedArrayConversion where Self: Group {
   @inlinable
   public static func read() throws -> (value: Self, separator: UInt8?) {
-    try _readFixedComponents(count: columns, between: _uncheckedSeparator, build: Self.read)
+    try _readFixedComponents(
+      count: columns,
+      separatorPolicy: _group,
+      build: Self.read)
   }
 }
 
 extension IOFixedArrayConversion where Self: RowGroup {
   @inlinable
   public static func readRow() throws -> (value: Self, separator: UInt8?) {
-    try _readFixedComponents(count: columns, between: _nonNewLine, build: Self.read)
+    try _readFixedComponents(
+      count: columns,
+      separatorPolicy: _rowGroup,
+      build: Self.read)
   }
 }
 
 @inlinable
 func _readFixedComponents<Element: Component, Value>(
   count: Int,
-  between: @escaping (inout ReaderItem<Element>) -> Void,
+  separatorPolicy: @escaping (inout ReaderItem<Element>) -> Void,
   build: (() throws -> Element) throws -> Value
 ) throws -> (value: Value, separator: UInt8?) {
   var remaining = count
@@ -39,7 +48,7 @@ func _readFixedComponents<Element: Component, Value>(
     var item = try Element.read()
     remaining -= 1
     if remaining > 0 {
-      between(&item)
+      separatorPolicy(&item)
       _ = __ungetc(item.separator)
     }
     separator = item.separator
@@ -49,7 +58,17 @@ func _readFixedComponents<Element: Component, Value>(
 }
 
 @inlinable
-func _uncheckedSeparator<Value>(_ result: inout ReaderItem<Value>) {}
+func _group<Value>(_ result: inout ReaderItem<Value>) {}
+
+@inlinable
+func _rowComponent<Value>(_ item: inout ReaderItem<Value>) {
+  _nonNewLine(&item)
+}
+
+@inlinable
+func _rowGroup<Value>(_ item: inout ReaderItem<Value>) {
+  _nonNewLine(&item)
+}
 
 @inlinable
 func _nonNewLine<Value>(_ result: inout ReaderItem<Value>) {
@@ -58,10 +77,4 @@ func _nonNewLine<Value>(_ result: inout ReaderItem<Value>) {
   }
   precondition(!isNilOrAsciiNewLine(result.separator),
     "the line ended before the group was complete")
-}
-
-@inlinable
-func _numericNonNewLine<Value>(_ result: inout ReaderItem<Value>) {
-  precondition(!isNilOrAsciiNewLine(result.separator),
-    "the line ended before the group was complete: read \(result.value), next \(describeByte(result.separator))")
 }

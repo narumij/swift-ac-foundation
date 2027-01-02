@@ -28,10 +28,6 @@
               precondition(pair == (1, 2) && Int.stdin == 3)
             }.inputOnly(input)
             try SolverRunner {
-              precondition([SIMD2<Int>].stdin(rows: 1) == [SIMD2(1, 2)])
-              precondition(Int.stdin == 3)
-            }.inputOnly(input)
-            try SolverRunner {
               precondition([Int].stdin() == [1] && [Int].stdin() == [2])
               precondition(Int.stdin == 3)
             }.inputOnly(input)

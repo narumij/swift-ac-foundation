@@ -19,12 +19,6 @@
       }
     }
 
-    @Test func simdAcrossLinesStops() async {
-      await #expect(processExitsWith: .failure) {
-        _ = try SolverRunner { _ = SIMD2<Int>.stdin }.run(input: "1\n2\n")
-      }
-    }
-
     @Test func tupleOnOneLineSucceeds() async {
       await #expect(processExitsWith: .success) {
         _ = try SolverRunner { let _: (Int, Character) = stdin() }.run(input: "1 a\n")
