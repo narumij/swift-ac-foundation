@@ -89,10 +89,10 @@ final class NoncopyableInputContainerTests: IOReaderTestCase {
 
   func testGroups() throws {
     try SolverRunner {
-      let groups = NoncopyableGroups.stdin(rows: 2)
+      let groups = NoncopyableGroups.stdin(groups: 2)
       XCTAssertEqual(groups.values, [Pair(first: 1, second: 2), Pair(first: -3, second: 4)])
       XCTAssertEqual(Int.stdin, 9)
-    }.inputOnly("1 2\n-3 4\n9\n")
+    }.inputOnly("1\n2 -3 4 9\n")
   }
 
   func testZeroCountsDoNotConsumeInput() throws {
@@ -102,7 +102,7 @@ final class NoncopyableInputContainerTests: IOReaderTestCase {
       let words = NoncopyableWords.stdin(columns: 0)
       let rows = NoncopyableWordRows.stdin(rows: 0)
       let fixedRows = NoncopyableWordRows.stdin(rows: 0, columns: 2)
-      let groups = NoncopyableGroups.stdin(rows: 0)
+      let groups = NoncopyableGroups.stdin(groups: 0)
       XCTAssertTrue(matrix.values.isEmpty)
       XCTAssertTrue(fixedMatrix.values.isEmpty)
       XCTAssertTrue(words.values.isEmpty)

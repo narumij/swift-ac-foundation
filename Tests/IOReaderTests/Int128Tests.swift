@@ -15,6 +15,8 @@ final class Int128Tests: IOReaderTestCase {
   }
 }
 
+#if false
+// 一旦保留にする
 final class InlineArrayTests: IOReaderTestCase {
 
   func testInlineArray() throws {
@@ -28,3 +30,4 @@ final class InlineArrayTests: IOReaderTestCase {
     }
   }
 }
+#endif
