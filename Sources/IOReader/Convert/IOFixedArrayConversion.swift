@@ -60,7 +60,6 @@ func _nonNewLine<Value>(_ result: inout ReaderItem<Value>) {
     "the line ended before the group was complete")
 }
 
-// (codex sol) Preserve the existing Numeric component-boundary check until its line policy is decided.
 @inlinable
 func _numericNonNewLine<Value>(_ result: inout ReaderItem<Value>) {
   precondition(!isNilOrAsciiNewLine(result.separator),
