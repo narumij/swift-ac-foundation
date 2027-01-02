@@ -5,7 +5,6 @@
   import TestingUtil
   import Testing
 
-  // 1つのグループは1行に収まり、rows では1行に1グループずつ並ぶことを確かめる
   struct GroupLineTests {
 
     @Test func simdRowsSucceed() async {
@@ -17,12 +16,6 @@
     @Test func simdRowWithExtraValueStops() async {
       await #expect(processExitsWith: .failure) {
         _ = try SolverRunner { _ = [SIMD2<Int>].stdin(rows: 2) }.run(input: "1 2 3\n4 5\n")
-      }
-    }
-
-    @Test func simdAcrossLinesStops() async {
-      await #expect(processExitsWith: .failure) {
-        _ = try SolverRunner { _ = SIMD2<Int>.stdin }.run(input: "1\n2\n")
       }
     }
 
@@ -50,7 +43,39 @@
             precondition(pairs[1].rawValue == (3, 4))
             precondition(pairs[2].rawValue == (5, 6))
             precondition(Int.stdin == 7)
-          }.inputOnly("1 2 3 4\r\n5 6 7\n")
+          }.inputOnly("1 2 3\r\n4 5 6 7\n")
+        }
+      }
+    }
+
+    @Test func packAcrossLinesSucceeds() async {
+      if #available(macOS 14.0, *) {
+        await #expect(processExitsWith: .success) {
+          try SolverRunner {
+            precondition(Pack<Int, Character>.stdin.rawValue == (1, "a"))
+            precondition(Int.stdin == 3)
+          }.inputOnly("1\na 3\n")
+        }
+      }
+    }
+  }
+
+  struct RowGroupLineTests {
+    @Test func packRowLeavesNextValueOnSameLine() async {
+      if #available(macOS 14.0, *) {
+        await #expect(processExitsWith: .success) {
+          try SolverRunner {
+            precondition(Pack<Int, Int>.stdin().rawValue == (1, 2))
+            precondition(Int.stdin == 3)
+          }.inputOnly("1 2 3\n")
+        }
+      }
+    }
+
+    @Test func packRowsRejectBreakAfterSpaces() async {
+      if #available(macOS 14.0, *) {
+        await #expect(processExitsWith: .failure) {
+          try SolverRunner { _ = [Pack<Int, Int>].stdin(rows: 1) }.inputOnly("1 \t\r\n2\n")
         }
       }
     }
@@ -71,10 +96,10 @@
       }
     }
 
-    @Test func packAcrossLinesStops() async {
+    @Test func packRowAcrossLinesStops() async {
       if #available(macOS 14.0, *) {
         await #expect(processExitsWith: .failure) {
-          _ = try SolverRunner { _ = Pack<Int, Character>.stdin }.run(input: "1\na\n")
+          _ = try SolverRunner { _ = Pack<Int, Character>.stdin() }.run(input: "1\na\n")
         }
       }
     }

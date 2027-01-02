@@ -2,38 +2,30 @@ import IOReader
 import Pack
 
 @available(macOS 14.0.0, *)
-extension Pack: IOConversion, Group where repeat each T: Component {
-  
+extension Pack: IOConversion, Group, RowGroup where repeat each T: Component {
   @inlinable
-  public static func read() throws -> (value: Self, separator: UInt8?) {
-    try readTuple { (value: (repeat each T)) in
-      Self(rawValue: (repeat each value))
-    }
+  public static func convert(_ input: RawValue) -> Self {
+    Self(rawValue: (repeat each input))
   }
 }
 
-// MARK: -
-
-extension Pack2: IOConversion, Group where T: Component, U: Component {
-
+extension Pack2: IOConversion, Group, RowGroup where T: Component, U: Component {
   @inlinable
-  public static func read() throws -> (value: Self, separator: UInt8?) {
-    try readTuple { .init(rawValue: $0) }
+  public static func convert(_ input: RawValue) -> Self {
+    Self(rawValue: input)
   }
 }
 
-extension Pack3: IOConversion, Group where T: Component, U: Component, V: Component {
-
+extension Pack3: IOConversion, Group, RowGroup where T: Component, U: Component, V: Component {
   @inlinable
-  public static func read() throws -> (value: Self, separator: UInt8?) {
-    try readTuple { .init(rawValue: $0) }
+  public static func convert(_ input: RawValue) -> Self {
+    Self(rawValue: input)
   }
 }
 
-extension Pack4: IOConversion, Group where T: Component, U: Component, V: Component, W: Component {
-
+extension Pack4: IOConversion, Group, RowGroup where T: Component, U: Component, V: Component, W: Component {
   @inlinable
-  public static func read() throws -> (value: Self, separator: UInt8?) {
-    try readTuple { .init(rawValue: $0) }
+  public static func convert(_ input: RawValue) -> Self {
+    Self(rawValue: input)
   }
 }

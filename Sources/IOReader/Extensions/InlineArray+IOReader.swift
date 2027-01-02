@@ -1,12 +1,11 @@
 @available(macOS 26.0, *)
-extension InlineArray: IOFixedArrayConversion, Group where Element: Component {
+extension InlineArray: IOFixedArrayConversion, Group, RowGroup where Element: Component {
 
   @inlinable
   public static var columns: Int { count }
 
   @inlinable
-  public static func read(_ elements: ColumnsIterator<Element>) -> Self {
-    var elements = elements
-    return Self { _ in elements.next()! }
+  public static func read(_ next: () throws -> Element) rethrows -> Self {
+    try Self { _ in try next() }
   }
 }

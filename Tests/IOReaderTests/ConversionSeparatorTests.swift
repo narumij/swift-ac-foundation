@@ -5,10 +5,11 @@ import Pack
 import TestingUtil
 import XCTest
 
-private struct ConvertedInt: IOConversion, IOReader.Numeric, Equatable {
+private struct ConvertedInt: IOReader.Numeric, Equatable {
   let value: Int
   static func read() throws -> (value: Self, separator: UInt8?) {
-    try readTuple { (value: Int) in Self(value: value) }
+    let item = try Int.read()
+    return (Self(value: item.value), item.separator)
   }
 }
 
@@ -74,7 +75,10 @@ final class ConversionSeparatorTests: IOReaderTestCase {
         (Self(), nil)
       }
     }
-    let item: (value: FinalValue, separator: UInt8?) = try ConvertedInt.readTuple { (value: FinalValue) in value }
+    struct FinalConversion: IOConversion, Group {
+      static func convert(_ input: FinalValue) -> Self { Self() }
+    }
+    let item = try FinalConversion.read()
     XCTAssertNil(item.separator)
   }
 }

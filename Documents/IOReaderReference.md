@@ -228,11 +228,8 @@ let a: Pack2<Int, String> = .stdin
 
 ## Advanced: Supporting Custom Types
 
-To make your own type readable from input, conform it to `IOConversion` and implement `read()`.
-For ordinary use, the concrete types listed above are enough.
-
-`read()` is not meant to be called directly. It is the implementation that enables `stdin`.
-Inside `read()`, read the values with `readTuple(_:)` and build your type from them.
+Custom types can use `IOPackConversion` to define a conversion from a pack of components.
+Choose `Group` and `RowGroup` conformance independently; opt into both when both reading modes are needed.
 
 ```swift
 import AcFoundation
@@ -243,11 +240,10 @@ struct Edge {
   let w: Int
 }
 
-extension Edge: IOConversion, Group {
-  static func read() throws -> (value: Edge, separator: UInt8?) {
-    try readTuple { (value: (Int, Int, Int)) in
-      Edge(u: value.0, v: value.1, w: value.2)
-    }
+extension Edge: IOPackConversion, Group, RowGroup {
+  static func convert(_ input: (Int, Int, Int)) -> Self {
+    let (u, v, w) = input
+    return Self(u: u, v: v, w: w)
   }
 }
 
@@ -255,16 +251,17 @@ let edge = Edge.stdin
 let edges = [Edge].stdin(rows: 3)
 ```
 
-`read()` and `readTuple(_:)` return `(value: ..., separator: UInt8?)`. The closure converts only the value; `readTuple` passes the separator through to the line iterator. `nil` represents EOF.
+`Input` is inferred from the argument type of `convert`, so no type alias is needed.
+The conforming type does not need a `RawValue` type.
 
-`readTuple(_:)` reads all values from the same line. If the line ends before all values are read, the program stops.
-Adding `Group` enables `stdin` and `stdin(rows:)`, with one value of the type per line.
+The `Group` `stdin` property and `stdin(groups:)` can read components across line breaks.
+The `RowGroup` `stdin()` method reads a group within a line and leaves subsequent values on that line.
+`stdin(rows:)` additionally requires a line ending or EOF after each group.
+The conversion handles values only; shared reading implementations pass through the final separator.
 
-`readTuple(_:)` also reads a single value.
-For a type read from one token, conform to `IOReader.Numeric` instead of `Group`. This enables `stdin` and `stdin(columns:)`.
-Write `IOReader.Numeric` with the module name, because `Swift.Numeric` has the same name.
-
-When a type can be created from several input types, `as` chooses which type to read.
+For a type read from one token, implement `read()` and conform to `IOReader.Numeric`.
+Use the module name to distinguish it from `Swift.Numeric`.
+The following example reads an integer, converts its value, and returns its separator unchanged.
 
 ```swift
 import AcFoundation
@@ -281,9 +278,10 @@ struct Label {
   }
 }
 
-extension Label: IOConversion, IOReader.Numeric {
+extension Label: IOReader.Numeric {
   static func read() throws -> (value: Label, separator: UInt8?) {
-    try readTuple { (value: Int) in Label(value) }
+    let item = try Int.read()
+    return (Label(item.value), item.separator)
   }
 }
 

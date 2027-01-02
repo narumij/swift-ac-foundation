@@ -113,7 +113,7 @@ let a: Pack2<Int, String> = .stdin
 |---|---|
 | `Pack`, `Pack2`, `Pack3`, `Pack4` | The contained types support `stdin` |
 
-Other types can be made readable by conforming to `IOConversion` and implementing `read()`. See [IOReader Reference](Documents/IOReaderReference.md).
+Custom types can define a conversion with `IOPackConversion` and opt into `Group` or `RowGroup` for input. See [IOReader Reference](Documents/IOReaderReference.md).
 
 ---
 

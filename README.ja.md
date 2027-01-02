@@ -113,7 +113,7 @@ let a: Pack2<Int, String> = .stdin
 |---|---|
 | `Pack`, `Pack2`, `Pack3`, `Pack4` | 中身の型が `stdin` 対応型 |
 
-ほかの型も、`IOConversion` に準拠して `read()` を実装すると読み取れるようになります。詳しくは [IOReader リファレンス](Documents/IOReaderReference.ja.md) を参照してください。
+独自型は、`IOPackConversion` で変換を定義し、`Group` や `RowGroup` に準拠すると読み取れるようになります。詳しくは [IOReader リファレンス](Documents/IOReaderReference.ja.md) を参照してください。
 
 ---
 
