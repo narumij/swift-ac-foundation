@@ -5,6 +5,14 @@ public protocol IOConversion {
   static func convert(_ input: Input) -> Self
 }
 
+extension IOConversion where Self: Numeric {
+  @inlinable
+  public static func read<each T: Component>() throws -> (value: Self, separator: UInt8?)
+  where Input == (repeat each T) {
+    try readComponents(row: true)
+  }
+}
+
 extension IOConversion where Self: Group {
   @inlinable
   public static func read<each T: Component>() throws -> (value: Self, separator: UInt8?)

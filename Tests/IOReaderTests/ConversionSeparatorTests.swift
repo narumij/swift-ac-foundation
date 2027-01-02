@@ -5,11 +5,10 @@ import Pack
 import TestingUtil
 import XCTest
 
-private struct ConvertedInt: IOReader.Numeric, Equatable {
+private struct ConvertedInt: IOConversion, IOReader.Numeric, Equatable {
   let value: Int
-  static func read() throws -> (value: Self, separator: UInt8?) {
-    let item = try Int.read()
-    return (Self(value: item.value), item.separator)
+  static func convert(_ input: Int) -> Self {
+    Self(value: input)
   }
 }
 
@@ -34,6 +33,24 @@ final class ConversionSeparatorTests: IOReaderTestCase {
       XCTAssertEqual(ConvertedInt.stdin.value, 5)
       XCTAssertEqual(String.readLine(), "next")
     }).inputOnly("1 2\n3 4\n5\nnext\n")
+  }
+
+  func testNumericConversionReadsMultipleComponents() throws {
+    struct Pair: IOConversion, IOReader.Numeric {
+      let number: Int
+      let word: String
+
+      static func convert(_ input: (Int, String)) -> Self {
+        Self(number: input.0, word: input.1)
+      }
+    }
+
+    try SolverRunner {
+      let pairs = [Pair].stdin()
+      XCTAssertEqual(pairs.map(\.number), [1, 2])
+      XCTAssertEqual(pairs.map(\.word), ["a", "b"])
+      XCTAssertEqual(Int.stdin, 3)
+    }.inputOnly("1 a 2 b\n3")
   }
 
   func testNestedSIMDAndPackKeepLineBoundary() throws {
